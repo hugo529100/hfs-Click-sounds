@@ -143,6 +143,28 @@
     
     // 使用事件監聽的節流，避免快速點擊時過度觸發
     let clickThrottleTimer = null
+
+    // Click-vibration linkage: the haptic plugin stamps every vibration with
+    // lastHapticAt. When it asks for sync, start the click sound a fixed delay
+    // after that vibration instead of after an arbitrary 30 ms.
+    function clickSoundDelay() {
+        const haptic = window.clickVibration
+        if (!haptic || !haptic.syncSound)
+            return 30
+        const at = Number(haptic.lastHapticAt)
+        if (!Number.isFinite(at) || !at)
+            return 30
+        const elapsed = Date.now() - at
+        const target = Number(haptic.soundDelay)
+        const after = Number.isFinite(target) ? target : 20
+        // A negative soundDelay means Click-vibration postponed the vibration,
+        // so the click sound is the leading event and must start right now.
+        if (after < 0)
+            return elapsed > 300 || elapsed < -300 ? 30 : 0
+        if (elapsed < 0 || elapsed > 300)
+            return 30
+        return Math.max(0, after - elapsed)
+    }
     
     document.addEventListener('click', () => {
         if (!cfg.enableClick)
@@ -170,6 +192,6 @@
                 }
             }
             clickThrottleTimer = null
-        }, 30)
+        }, clickSoundDelay())
     }, true)
 }

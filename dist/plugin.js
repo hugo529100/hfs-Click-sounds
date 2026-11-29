@@ -1,5 +1,5 @@
 exports.repo = "hugo529100/hfs-Click-sounds"
-exports.version = 1.6
+exports.version = 1.7
 exports.apiRequired = 12.0
 exports.description = "Mouse hover and click sounds"
 exports.frontend_js = "main.js"
