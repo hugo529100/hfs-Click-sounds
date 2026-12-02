@@ -166,7 +166,7 @@
         return Math.max(0, after - elapsed)
     }
     
-    document.addEventListener('click', () => {
+    function playClickSound() {
         if (!cfg.enableClick)
             return
         
@@ -193,5 +193,16 @@
             }
             clickThrottleTimer = null
         }, clickSoundDelay())
-    }, true)
+    }
+
+    document.addEventListener('click', playClickSound, true)
+
+    // Public API: let other plugins reuse the same click sound.
+    // (Image-browser calls click() for every image switch while the thumbnail
+    // strip is being dragged - a touch drag never fires a real click.)
+    window.clickSounds = {
+        click: playClickSound,
+        hover: () => play(hoverAudio),
+        load: () => playImmediate(loadAudio),
+    }
 }
